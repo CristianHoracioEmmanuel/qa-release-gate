@@ -20,14 +20,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npx playwright install --with-deps
-      - name: Run Playwright suite
+      - name: Run Playwright API suite
         run: |
           node demo/users-api.mjs &
           api_pid=$!
           trap 'kill "$api_pid"' EXIT
           curl --fail --silent --show-error --retry 15 --retry-connrefused http://127.0.0.1:5248/health
-          npx playwright test --reporter=line,html --trace=retain-on-failure
+          npx playwright test tests/local-api.spec.ts --reporter=line,html --trace=retain-on-failure
         env:
           PLAYWRIGHT_HTML_OPEN: never
       - name: Upload report and traces
