@@ -1,6 +1,33 @@
-# Playwright E2E Lab
+# QA Release Gate
 
-E2E automation examples using Playwright and TypeScript.
+Playwright and GitHub Actions catch a regression in a user-creation API and preserve the evidence needed to debug it.
+
+## Demo: the missing user ID
+
+Open [QA Release Gate in GitHub Actions](../../actions/workflows/playwright.yml). A run compares two cases:
+
+| Check | What the API returns | Expected result |
+| --- | --- | --- |
+| Healthy API | `POST /users` returns the submitted ID. | The API test passes. |
+| Regression demo | `POST /users` returns `201` but omits the ID. | The Playwright step fails on `toHaveProperty`, and the job verifies that this expected failure occurred. |
+
+Download `regression-report` from the run to inspect the HTML report, trace files, and assertion log. The API fixture uses in-memory data and starts on `127.0.0.1:5248`.
+
+### Reproduce locally
+
+Run `npm ci`, then start the fixture in one terminal:
+
+```sh
+node demo/users-api.mjs --regression
+```
+
+In a second terminal:
+
+```sh
+npx playwright test tests/local-api.spec.ts --trace on --reporter=line,html
+```
+
+Stop the fixture and start it again without `--regression`. Re-run the same Playwright command to see the healthy result.
 
 ## Example: test a local .NET API
 
